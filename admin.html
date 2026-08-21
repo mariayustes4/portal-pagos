@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Panel Administrativo Automatizado — NovaTech Solutions</title>
+  
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              50: '#eef2ff',
+              100: '#e0e7ff',
+              500: '#6366f1',
+              600: '#4f46e5',
+              700: '#4338ca',
+              800: '#3730a3',
+              900: '#312e81',
+              950: '#1e1b4b',
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <!-- FontAwesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <!-- Google Fonts: Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body class="bg-slate-950 text-slate-100 font-['Plus_Jakarta_Sans'] antialiased min-h-screen flex flex-col">
+
+  <!-- Toast Notification Container -->
+  <div id="toast-container" class="fixed top-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- Header Superior del Dashboard -->
+  <header class="bg-slate-900 border-b border-slate-800 sticky top-0 z-30 shadow-lg">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+      
+      <!-- Logo y Pestañas del Panel -->
+      <div class="flex items-center gap-6">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 bg-brand-600 text-white rounded-xl flex items-center justify-center font-bold text-sm shadow-md shadow-brand-500/20">
+            <i class="fa-solid fa-bolt-lightning"></i>
+          </div>
+          <div>
+            <h2 class="text-sm font-bold text-white leading-none">NovaTech Admin</h2>
+            <div class="flex items-center gap-1.5 mt-1">
+              <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+              <span class="text-[10px] text-emerald-400 font-semibold tracking-wide uppercase">Motor de Automatización Activo</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Pestañas del Panel -->
+        <div class="hidden md:flex items-center bg-slate-800/80 p-1 rounded-xl border border-slate-700">
+          <button onclick="switchAdminTab('leads')" id="tab-leads-btn" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-brand-600 text-white shadow-sm flex items-center gap-2 transition">
+            <i class="fa-solid fa-inbox"></i>
+            <span>Consultas Web</span>
+            <span id="tab-leads-badge" class="hidden px-1.5 py-0.2 bg-rose-500 text-white text-[10px] font-bold rounded-full">0</span>
+          </button>
+          
+          <button onclick="switchAdminTab('payments')" id="tab-payments-btn" class="px-3.5 py-1.5 rounded-lg text-xs font-medium text-slate-300 hover:text-white transition flex items-center gap-2 relative">
+            <i class="fa-solid fa-credit-card"></i>
+            <span>Pagos en Vivo</span>
+            <span id="tab-payments-pending-badge" class="hidden px-1.5 py-0.2 bg-amber-500 text-slate-950 text-[10px] font-extrabold rounded-full animate-bounce">0</span>
+          </button>
+          
+          <button onclick="switchAdminTab('users')" id="tab-users-btn" class="px-3.5 py-1.5 rounded-lg text-xs font-medium text-slate-300 hover:text-white transition flex items-center gap-2">
+            <i class="fa-solid fa-users-gear"></i>
+            <span>Usuarios</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Acciones de Automatización y Sonido -->
+      <div class="flex items-center gap-2.5">
+        
+        <!-- Botón de Simulación / Piloto Automático -->
+        <button onclick="toggleAutoPilot()" id="btn-autopilot" class="flex items-center gap-1.5 text-xs text-purple-300 hover:text-white transition py-1.5 px-3 rounded-lg bg-purple-500/10 hover:bg-purple-500/20 border border-purple-500/30 font-bold" title="Genera consultas y pagos automáticos para demostraciones">
+          <i class="fa-solid fa-robot text-purple-400"></i>
+          <span id="autopilot-btn-text">Iniciar Piloto Automático</span>
+        </button>
+
+        <button onclick="simulateSingleLead()" class="hidden lg:flex items-center gap-1.5 text-xs text-brand-300 hover:text-white transition py-1.5 px-2.5 rounded-lg bg-brand-500/10 border border-brand-500/30 font-semibold" title="Simular 1 consulta entrante">
+          <i class="fa-solid fa-plus"></i>
+          <span>Simular Consulta</span>
+        </button>
+
+        <a href="pagos.html" target="_blank" class="hidden sm:flex items-center gap-1 text-xs text-emerald-400 hover:text-emerald-300 transition py-1.5 px-2.5 rounded-lg bg-emerald-500/10 border border-emerald-500/30 font-semibold">
+          <i class="fa-solid fa-wallet text-[10px]"></i>
+          <span>Portal Pagos</span>
+        </a>
+
+        <div class="flex items-center gap-3 pl-2 border-l border-slate-800">
+          <div id="admin-user-avatar" class="w-8 h-8 rounded-full bg-brand-600 text-white font-bold text-xs flex items-center justify-center">
+            AD
+          </div>
+          <button onclick="logoutAdmin()" class="py-1.5 px-2.5 text-xs text-rose-400 bg-rose-500/10 hover:bg-rose-500/20 rounded-lg border border-rose-500/20 transition">
+            <i class="fa-solid fa-arrow-right-from-bracket"></i>
+          </button>
+        </div>
+      </div>
+
+    </div>
+  </header>
+
+  <!-- Contenedor Principal del Panel -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
+
+    <!-- ========================================== -->
+    <!-- BARRA DE CONFIGURACIÓN DE AUTOMATIZACIONES -->
+    <!-- ========================================== -->
+    <div class="p-4 rounded-2xl bg-slate-900 border border-slate-800 flex flex-col md:flex-row items-center justify-between gap-4">
+      <div class="flex items-center gap-3 text-xs text-slate-300">
+        <div class="w-8 h-8 rounded-xl bg-purple-500/20 text-purple-400 flex items-center justify-center font-bold">
+          <i class="fa-solid fa-wand-magic-sparkles"></i>
+        </div>
+        <div>
+          <strong class="text-white">Automatizaciones Inteligentes Activas:</strong>
+          <span class="text-slate-400 block sm:inline"> Consulta instantánea en pasarela, clasificación automática de leads y disparador de eventos.</span>
+        </div>
+      </div>
+
+      <!-- Toggle de Aprobación Automática de Pagos Menores -->
+      <div class="flex items-center gap-3 bg-slate-950 px-3.5 py-1.5 rounded-xl border border-slate-800 text-xs">
+        <span class="text-slate-300 font-semibold">Auto-aprobar pagos &lt; $2,000 USD:</span>
+        <button type="button" onclick="toggleAutoApprovalRule()" id="btn-toggle-auto-approve" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-slate-800 text-slate-400 border border-slate-700 transition">
+          Desactivado
+        </button>
+      </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- PESTAÑA 1: SOLICITUDES / LEADS -->
+    <!-- ========================================== -->
+    <section id="section-leads" class="space-y-6">
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="bg-slate-900 p-5 rounded-2xl border border-slate-800 flex items-center justify-between">
+          <div>
+            <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">Total Consultas</p>
+            <h3 id="stat-total-leads" class="text-2xl font-bold text-white mt-1">0</h3>
+          </div>
+          <div class="w-12 h-12 bg-brand-500/10 text-brand-400 border border-brand-500/20 rounded-xl flex items-center justify-center text-xl">
+            <i class="fa-solid fa-inbox"></i>
+          </div>
+        </div>
+
+        <div class="bg-slate-900 p-5 rounded-2xl border border-slate-800 flex items-center justify-between">
+          <div>
+            <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">Nuevas (Sin Atender)</p>
+            <h3 id="stat-new-leads" class="text-2xl font-bold text-rose-400 mt-1">0</h3>
+          </div>
+          <div class="w-12 h-12 bg-rose-500/10 text-rose-400 border border-rose-500/20 rounded-xl flex items-center justify-center text-xl">
+            <i class="fa-solid fa-bell"></i>
+          </div>
+        </div>
+
+        <div class="bg-slate-900 p-5 rounded-2xl border border-slate-800 flex items-center justify-between">
+          <div>
+            <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">En Negociación</p>
+            <h3 id="stat-progress-leads" class="text-2xl font-bold text-amber-400 mt-1">0</h3>
+          </div>
+          <div class="w-12 h-12 bg-amber-500/10 text-amber-400 border border-amber-500/20 rounded-xl flex items-center justify-center text-xl">
+            <i class="fa-solid fa-comments-dollar"></i>
+          </div>
+        </div>
+
+        <div class="bg-slate-900 p-5 rounded-2xl border border-slate-800 flex items-center justify-between">
+          <div>
+            <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">Proyectos Ganados</p>
+            <h3 id="stat-won-leads" class="text-2xl font-bold text-emerald-400 mt-1">0</h3>
+          </div>
+          <div class="w-12 h-12 bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 rounded-xl flex items-center justify-center text-xl">
+            <i class="fa-solid fa-circle-check"></i>
+          </div>
+        </div>
+      </div>
+
+      <!-- Barra de Filtro y Simulación -->
+      <div class="bg-slate-900 p-4 rounded-2xl border border-slate-800 flex flex-col md:flex-row gap-4 items-center justify-between">
+        <div class="w-full md:w-auto flex-1 flex flex-col sm:flex-row gap-3">
+          <div class="relative flex-1">
+            <span class="absolute inset-y-0 left-0 flex items-center pl-3 text-slate-400">
+              <i class="fa-solid fa-magnifying-glass"></i>
+            </span>
+            <input type="text" id="lead-search-input" oninput="handleLeadFilter()" placeholder="Buscar por cliente, empresa o correo..." class="w-full pl-10 pr-4 py-2 text-sm rounded-xl bg-slate-950 border border-slate-700 text-white focus:outline-none focus:border-brand-500">
+          </div>
+
+          <select id="lead-status-filter" onchange="handleLeadFilter()" class="py-2 px-3 text-sm rounded-xl bg-slate-950 border border-slate-700 text-white focus:outline-none focus:border-brand-500">
+            <option value="">Todos los Estados</option>
+            <option value="NUEVO">Nuevos</option>
+            <option value="EN PROCESO">En Proceso</option>
+            <option value="CONTACTADO">Contactados</option>
+            <option value="GANADO">Proyectos Ganados</option>
+            <option value="DESCARTADO">Descartados</option>
+          </select>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <button onclick="simulateSingleLead()" class="py-2 px-3.5 bg-brand-600/20 hover:bg-brand-600 text-brand-300 hover:text-white text-xs font-bold rounded-xl border border-brand-500/30 transition flex items-center gap-1.5">
+            <i class="fa-solid fa-plus"></i>
+            <span>+ Simular Consulta</span>
+          </button>
+          <button onclick="exportLeadsJSON()" class="py-2 px-4 bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold rounded-xl border border-slate-700 transition">
+            <i class="fa-solid fa-download"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- Tabla de Leads -->
+      <div class="bg-slate-900 rounded-2xl border border-slate-800 overflow-hidden shadow-xl">
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="bg-slate-950/60 border-b border-slate-800 text-xs font-semibold uppercase text-slate-400 tracking-wider">
+                <th class="py-4 px-4">Cliente / Empresa</th>
+                <th class="py-4 px-4">Servicio & Presupuesto</th>
+                <th class="py-4 px-4">Estado</th>
+                <th class="py-4 px-4">Fecha</th>
+                <th class="py-4 px-4 text-center">Respuesta Rápida</th>
+                <th class="py-4 px-4 text-right">Ficha</th>
+              </tr>
+            </thead>
+            <tbody id="leads-table-body" class="divide-y divide-slate-800 text-sm"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================== -->
+    <!-- PESTAÑA 2: PAGOS Y APROBACIONES EN VIVO -->
+    <!-- ========================================== -->
+    <section id="section-payments" class="hidden space-y-6">
+      
+      <!-- BANDEJA DE PAGOS PENDIENTES EN VIVO -->
+      <div class="p-6 rounded-3xl bg-gradient-to-r from-amber-950/40 via-slate-900 to-slate-900 border-2 border-amber-500/40 shadow-2xl">
+        <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 pb-4 border-b border-slate-800">
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl bg-amber-500/20 text-amber-400 border border-amber-500/30 flex items-center justify-center text-lg font-bold">
+              <i class="fa-solid fa-gavel"></i>
+            </div>
+            <div>
+              <h3 class="text-base font-bold text-white flex items-center gap-2">
+                <span>Pagos Pendientes de Aprobación en Vivo</span>
+                <span id="live-pending-count-badge" class="px-2 py-0.5 rounded-full text-xs font-extrabold bg-amber-500 text-slate-950">0</span>
+              </h3>
+              <p class="text-xs text-slate-400">Aprueba o rechaza los pagos en tiempo real o activa la regla de auto-aprobación.</p>
+            </div>
+          </div>
+
+          <!-- Botón de Simulación de Pago Rápido -->
+          <button onclick="simulateIncomingPayment()" class="py-2 px-4 bg-emerald-600/20 hover:bg-emerald-600 text-emerald-300 hover:text-white rounded-xl text-xs font-bold border border-emerald-500/40 transition flex items-center gap-2">
+            <i class="fa-solid fa-play"></i>
+            <span>Simular Pago Entrante en Vivo</span>
+          </button>
+        </div>
+
+        <div id="live-pending-payments-container" class="mt-4 space-y-3">
+          <div id="no-pending-payments-msg" class="p-6 text-center text-xs text-slate-500 bg-slate-950/60 rounded-2xl border border-slate-800/80">
+            <i class="fa-solid fa-clock text-base text-slate-600 mb-1.5 block"></i>
+            <span>No hay pagos en espera en este momento. Haz clic en "Simular Pago Entrante" para probar la experiencia.</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Métricas Financieras -->
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <div class="bg-slate-900 p-5 rounded-2xl border border-slate-800 flex items-center justify-between">
+          <div>
+            <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">Total Recaudado (Aprobado)</p>
+            <h3 id="stat-total-collected" class="text-2xl font-bold text-emerald-400 mt-1">$0.00 USD</h3>
+          </div>
+          <div class="w-12 h-12 bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 rounded-xl flex items-center justify-center text-xl">
+            <i class="fa-solid fa-sack-dollar"></i>
+          </div>
+        </div>
+
+        <div class="bg-slate-900 p-5 rounded-2xl border border-slate-800 flex items-center justify-between">
+          <div>
+            <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">Pagos Aprobados</p>
+            <h3 id="stat-paid-invoices" class="text-2xl font-bold text-white mt-1">0</h3>
+          </div>
+          <div class="w-12 h-12 bg-brand-500/10 text-brand-400 border border-brand-500/20 rounded-xl flex items-center justify-center text-xl">
+            <i class="fa-solid fa-circle-check"></i>
+          </div>
+        </div>
+
+        <div class="bg-slate-900 p-5 rounded-2xl border border-slate-800 flex items-center justify-between">
+          <div>
+            <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">Facturas Pendientes</p>
+            <h3 id="stat-pending-invoices" class="text-2xl font-bold text-amber-400 mt-1">0</h3>
+          </div>
+          <div class="w-12 h-12 bg-amber-500/10 text-amber-400 border border-amber-500/20 rounded-xl flex items-center justify-center text-xl">
+            <i class="fa-solid fa-clock-rotate-left"></i>
+          </div>
+        </div>
+      </div>
+
+      <!-- Barra de Acciones y Generador de Facturas -->
+      <div class="bg-slate-900 p-4 rounded-2xl border border-slate-800 flex flex-col md:flex-row gap-4 items-center justify-between">
+        <div class="relative flex-1 w-full md:w-auto">
+          <span class="absolute inset-y-0 left-0 flex items-center pl-3 text-slate-400">
+            <i class="fa-solid fa-magnifying-glass"></i>
+          </span>
+          <input type="text" id="invoice-search-input" oninput="handleInvoiceSearch()" placeholder="Buscar factura por referencia o cliente..." class="w-full pl-10 pr-4 py-2 text-sm rounded-xl bg-slate-950 border border-slate-700 text-white focus:outline-none focus:border-brand-500">
+        </div>
+
+        <button onclick="openNewInvoiceModal()" class="w-full md:w-auto py-2 px-4 bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl text-xs font-bold transition flex items-center justify-center gap-2 shadow-lg shadow-emerald-600/20">
+          <i class="fa-solid fa-file-circle-plus"></i>
+          <span>Generar Nueva Referencia de Pago</span>
+        </button>
+      </div>
+
+      <!-- Tabla de Facturas -->
+      <div class="bg-slate-900 rounded-2xl border border-slate-800 overflow-hidden shadow-xl">
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="bg-slate-950/60 border-b border-slate-800 text-xs font-semibold uppercase text-slate-400 tracking-wider">
+                <th class="py-4 px-4">Referencia</th>
+                <th class="py-4 px-4">Cliente / Empresa</th>
+                <th class="py-4 px-4">Concepto</th>
+                <th class="py-4 px-4">Monto</th>
+                <th class="py-4 px-4">Estado</th>
+                <th class="py-4 px-4 text-right">Acción</th>
+              </tr>
+            </thead>
+            <tbody id="invoices-table-body" class="divide-y divide-slate-800 text-sm"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================== -->
+    <!-- PESTAÑA 3: GESTIÓN DE USUARIOS -->
+    <!-- ========================================== -->
+    <section id="section-users" class="hidden space-y-6">
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="bg-slate-900 p-5 rounded-2xl border border-slate-800 flex items-center justify-between">
+          <div><p class="text-xs text-slate-400 uppercase">Total Usuarios</p><h3 id="stat-total-users" class="text-2xl font-bold text-white mt-1">0</h3></div>
+          <div class="w-12 h-12 bg-indigo-500/10 text-indigo-400 rounded-xl flex items-center justify-center text-xl"><i class="fa-solid fa-users"></i></div>
+        </div>
+        <div class="bg-slate-900 p-5 rounded-2xl border border-slate-800 flex items-center justify-between">
+          <div><p class="text-xs text-slate-400 uppercase">Activos</p><h3 id="stat-active-users" class="text-2xl font-bold text-emerald-400 mt-1">0</h3></div>
+          <div class="w-12 h-12 bg-emerald-500/10 text-emerald-400 rounded-xl flex items-center justify-center text-xl"><i class="fa-solid fa-user-check"></i></div>
+        </div>
+        <div class="bg-slate-900 p-5 rounded-2xl border border-slate-800 flex items-center justify-between">
+          <div><p class="text-xs text-slate-400 uppercase">Administradores</p><h3 id="stat-admin-users" class="text-2xl font-bold text-purple-400 mt-1">0</h3></div>
+          <div class="w-12 h-12 bg-purple-500/10 text-purple-400 rounded-xl flex items-center justify-center text-xl"><i class="fa-solid fa-user-shield"></i></div>
+        </div>
+        <div class="bg-slate-900 p-5 rounded-2xl border border-slate-800 flex items-center justify-between">
+          <div><p class="text-xs text-slate-400 uppercase">Inactivos</p><h3 id="stat-inactive-users" class="text-2xl font-bold text-rose-400 mt-1">0</h3></div>
+          <div class="w-12 h-12 bg-rose-500/10 text-rose-400 rounded-xl flex items-center justify-center text-xl"><i class="fa-solid fa-user-slash"></i></div>
+        </div>
+      </div>
+
+      <div class="bg-slate-900 p-4 rounded-2xl border border-slate-800 flex justify-between items-center">
+        <input type="text" id="user-search-input" oninput="handleUserSearchFilter()" placeholder="Buscar usuario..." class="px-4 py-2 text-sm rounded-xl bg-slate-950 border border-slate-700 text-white w-full max-w-sm">
+        <button onclick="openUserModal()" class="py-2 px-4 bg-brand-600 text-white rounded-xl text-xs font-bold">+ Nuevo Usuario</button>
+      </div>
+
+      <div class="bg-slate-900 rounded-2xl border border-slate-800 overflow-hidden shadow-xl">
+        <table class="w-full text-left border-collapse">
+          <thead>
+            <tr class="bg-slate-950/60 border-b border-slate-800 text-xs uppercase text-slate-400">
+              <th class="py-4 px-4">Usuario</th><th class="py-4 px-4">Rol</th><th class="py-4 px-4">Estado</th><th class="py-4 px-4">Fecha</th><th class="py-4 px-4 text-right">Acciones</th>
+            </tr>
+          </thead>
+          <tbody id="users-table-body" class="divide-y divide-slate-800 text-sm"></tbody>
+        </table>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- MODAL EN VIVO: DECISIÓN DE APROBACIÓN DE PAGO -->
+  <div id="live-approval-modal" class="hidden fixed inset-0 z-50 overflow-y-auto bg-slate-950/85 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="bg-slate-900 rounded-3xl shadow-2xl max-w-lg w-full p-6 border-2 border-amber-500/50 animate-in fade-in zoom-in duration-200">
+      <div class="flex items-center justify-between pb-4 border-b border-slate-800">
+        <div class="flex items-center gap-2.5">
+          <span class="w-3 h-3 rounded-full bg-amber-400 animate-ping"></span>
+          <h3 class="text-lg font-bold text-white">¡Pago en Espera de tu Autorización!</h3>
+        </div>
+        <button onclick="closeApprovalModal()" class="text-slate-400 hover:text-white p-1"><i class="fa-solid fa-xmark text-lg"></i></button>
+      </div>
+
+      <div class="mt-4 space-y-4 text-xs">
+        <div class="p-4 rounded-2xl bg-slate-950 border border-slate-800 space-y-2">
+          <div class="flex justify-between"><span class="text-slate-400">Referencia:</span><strong id="modal-app-ref" class="text-white font-mono text-sm">-</strong></div>
+          <div class="flex justify-between"><span class="text-slate-400">Cliente / Pagador:</span><strong id="modal-app-client" class="text-white">-</strong></div>
+          <div class="flex justify-between"><span class="text-slate-400">Empresa:</span><span id="modal-app-company" class="text-slate-300">-</span></div>
+          <div class="flex justify-between"><span class="text-slate-400">Medio de Pago:</span><span id="modal-app-method" class="text-amber-400 font-semibold">-</span></div>
+          <div class="pt-2 border-t border-slate-800 flex justify-between items-center">
+            <span class="text-xs font-bold text-slate-300 uppercase">Monto a Liquidar:</span>
+            <span id="modal-app-amount" class="text-xl font-extrabold text-emerald-400">$0.00 USD</span>
+          </div>
+        </div>
+
+        <p class="text-slate-400 text-center">El cliente está esperando en pantalla en este momento. Selecciona tu decisión:</p>
+
+        <div class="grid grid-cols-2 gap-3 pt-2">
+          <button type="button" onclick="submitDecisionFromModal('RECHAZADO')" class="py-3.5 px-4 bg-rose-600 hover:bg-rose-700 text-white font-bold rounded-xl transition flex items-center justify-center gap-2 shadow-lg shadow-rose-600/25">
+            <i class="fa-solid fa-xmark text-sm"></i>
+            <span>RECHAZAR PAGO</span>
+          </button>
+          <button type="button" onclick="submitDecisionFromModal('APROBADO')" class="py-3.5 px-4 bg-emerald-600 hover:bg-emerald-500 text-white font-bold rounded-xl transition flex items-center justify-center gap-2 shadow-lg shadow-emerald-600/25">
+            <i class="fa-solid fa-check text-sm"></i>
+            <span>APROBAR PAGO</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: DETALLE DE SOLICITUD / LEAD -->
+  <div id="lead-detail-modal" class="hidden fixed inset-0 z-50 overflow-y-auto bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-slate-900 rounded-3xl shadow-2xl max-w-xl w-full p-6 border border-slate-800">
+      <div class="flex items-center justify-between pb-4 border-b border-slate-800">
+        <h3 id="modal-lead-name" class="text-lg font-bold text-white">Detalle de Consulta</h3>
+        <button onclick="closeLeadModal()" class="text-slate-400 hover:text-white p-1"><i class="fa-solid fa-xmark text-lg"></i></button>
+      </div>
+      <div class="mt-4 space-y-3 text-xs">
+        <p id="modal-lead-company" class="text-slate-400"></p>
+        <p id="modal-lead-service" class="text-brand-400 font-bold"></p>
+        <div id="modal-lead-message" class="p-3 bg-slate-950 rounded-xl text-slate-300"></div>
+        <textarea id="modal-response-text" rows="3" class="w-full p-3 rounded-xl bg-slate-950 border border-slate-700 text-white text-xs"></textarea>
+        <div class="flex gap-2">
+          <button onclick="sendQuickWhatsApp()" class="py-2 px-4 bg-emerald-600 text-white rounded-xl font-bold flex-1">WhatsApp</button>
+          <button onclick="sendQuickEmail()" class="py-2 px-4 bg-brand-600 text-white rounded-xl font-bold flex-1">Email</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: GENERAR NUEVA FACTURA -->
+  <div id="invoice-modal" class="hidden fixed inset-0 z-50 overflow-y-auto bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-slate-900 rounded-3xl shadow-2xl max-w-md w-full p-6 border border-slate-800">
+      <div class="flex items-center justify-between pb-4 border-b border-slate-800">
+        <h3 class="text-lg font-bold text-white">Nueva Referencia</h3>
+        <button onclick="closeInvoiceModal()" class="text-slate-400 hover:text-white p-1"><i class="fa-solid fa-xmark text-lg"></i></button>
+      </div>
+      <form onsubmit="handleCreateInvoice(event)" class="mt-4 space-y-3 text-xs">
+        <input type="text" id="new-inv-ref" required class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-brand-400 font-bold uppercase" placeholder="Referencia">
+        <input type="text" id="new-inv-client" required class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-white" placeholder="Cliente">
+        <input type="text" id="new-inv-company" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-white" placeholder="Empresa">
+        <input type="text" id="new-inv-service" required class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-white" placeholder="Servicio">
+        <div class="grid grid-cols-2 gap-2">
+          <input type="number" step="0.01" id="new-inv-amount" required class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-emerald-400 font-bold" placeholder="Monto USD">
+          <input type="date" id="new-inv-date" required class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-white">
+        </div>
+        <div class="pt-3 flex justify-end gap-2">
+          <button type="button" onclick="closeInvoiceModal()" class="py-2 px-4 text-slate-400">Cancelar</button>
+          <button type="submit" class="py-2 px-5 bg-emerald-600 text-white rounded-xl font-bold">Crear</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: USUARIO -->
+  <div id="user-modal" class="hidden fixed inset-0 z-50 overflow-y-auto bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-slate-900 rounded-3xl shadow-2xl max-w-md w-full p-6 border border-slate-800">
+      <div class="flex items-center justify-between pb-4 border-b border-slate-800">
+        <h3 id="modal-title" class="text-lg font-bold text-white">Nuevo Usuario</h3>
+        <button onclick="closeUserModal()" class="text-slate-400 hover:text-white p-1"><i class="fa-solid fa-xmark text-lg"></i></button>
+      </div>
+      <form id="user-crud-form" onsubmit="handleSaveUser(event)" class="mt-4 space-y-3 text-xs">
+        <input type="hidden" id="crud-user-id">
+        <input type="text" id="crud-name" required class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-white" placeholder="Nombre">
+        <input type="email" id="crud-email" required class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-white" placeholder="Email">
+        <input type="password" id="crud-password" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-white" placeholder="Contraseña">
+        <div class="grid grid-cols-2 gap-2">
+          <select id="crud-role" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-white">
+            <option value="USER">USER</option><option value="ADMIN">ADMIN</option>
+          </select>
+          <select id="crud-status" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-white">
+            <option value="ACTIVO">ACTIVO</option><option value="INACTIVO">INACTIVO</option>
+          </select>
+        </div>
+        <div class="pt-3 flex justify-end gap-2">
+          <button type="button" onclick="closeUserModal()" class="py-2 px-4 text-slate-400">Cancelar</button>
+          <button type="submit" class="py-2 px-5 bg-brand-600 text-white rounded-xl font-bold">Guardar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="admin.js"></script>
+</body>
+</html>

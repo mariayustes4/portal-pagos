@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PSE — Redireccionando a tu entidad financiera</title>
+  
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            pseBlue: '#00548f',
+            pseCyan: '#0083ca',
+            pseGold: '#f8a900',
+            pseGoldHover: '#e09800'
+          }
+        }
+      }
+    }
+  </script>
+
+  <!-- FontAwesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <!-- Google Fonts: Open Sans & Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com">
+  <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+
+  <style>
+    /* Marca de agua de circuitos en la esquina superior derecha */
+    .circuit-bg {
+      background-image: radial-gradient(#cbd5e1 1.5px, transparent 1.5px), radial-gradient(#cbd5e1 1.5px, transparent 1.5px);
+      background-size: 24px 24px;
+      background-position: 0 0, 12px 12px;
+      opacity: 0.4;
+    }
+
+    /* Animación de giro suave del aro exterior */
+    @keyframes spin-slow {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+
+    .animate-spin-ring {
+      animation: spin-slow 2.2s linear infinite;
+    }
+
+    /* Pulso suave */
+    @keyframes pulse-glow {
+      0%, 100% { opacity: 0.95; transform: scale(1); }
+      50% { opacity: 1; transform: scale(1.02); }
+    }
+
+    .animate-glow {
+      animation: pulse-glow 2s ease-in-out infinite;
+    }
+  </style>
+</head>
+<body class="bg-white text-slate-700 font-['Open_Sans',sans-serif] antialiased min-h-screen flex flex-col justify-between selection:bg-amber-400 selection:text-slate-950">
+
+  <!-- ========================================================================= -->
+  <!-- 1. CABECERA SUPERIOR: SOLO EL LOGO PURO (SIN FONDO AZUL)                  -->
+  <!-- ========================================================================= -->
+  <header class="w-full bg-white border-b border-slate-100 shadow-sm relative overflow-hidden">
+    <div class="max-w-7xl mx-auto px-4 sm:px-8 h-20 sm:h-24 flex items-center justify-between relative z-10">
+      
+      <!-- LOGO 1: PSE SUPERIOR LIMPIO -->
+      <div class="flex items-center gap-4 sm:gap-5">
+        
+        <!-- 📌 IMAGEN LOGO 1 PURO -->
+        <img src="pse-header.png" alt="PSE" id="logo-pse-header" class="h-12 sm:h-16 w-auto max-w-[140px] sm:max-w-[180px] object-contain" onerror="this.onerror=null; this.src='pse.png'; this.onerror=()=>{ document.getElementById('fallback-header-badge').classList.remove('hidden'); this.classList.add('hidden'); };">
+        
+        <!-- Fallback de texto si no hay archivo de imagen -->
+        <div id="fallback-header-badge" class="hidden flex items-center gap-1 font-black text-2xl sm:text-3xl text-pseBlue font-['Plus_Jakarta_Sans',sans-serif]">
+          <span>pse</span>
+        </div>
+
+        <span class="text-pseCyan font-bold text-base sm:text-lg md:text-xl tracking-tight font-['Plus_Jakarta_Sans',sans-serif]">
+          ¡Fácil, rápido y seguro!
+        </span>
+      </div>
+
+    </div>
+
+    <!-- Circuito decorativo en la esquina derecha -->
+    <div class="absolute right-0 top-0 bottom-0 w-80 circuit-bg pointer-events-none hidden sm:block"></div>
+  </header>
+
+  <!-- ========================================================================= -->
+  <!-- 2. CONTENIDO PRINCIPAL: TEXTO CENTRAL + LOGO PURO EN EL CENTRO            -->
+  <!-- ========================================================================= -->
+  <main class="w-full max-w-4xl mx-auto px-4 py-8 sm:py-14 flex-1 flex flex-col items-center justify-center text-center">
+    
+    <!-- Texto Central -->
+    <div class="mb-8 sm:mb-12">
+      <h1 class="text-2xl sm:text-3xl md:text-4xl font-bold text-[#00548f] tracking-tight leading-tight">
+        Te estamos redireccionando<br>
+        <span class="font-bold">a tu entidad financiera</span>
+      </h1>
+    </div>
+
+    <!-- ========================================================================= -->
+    <!-- 📌 LOGO 2: CENTRO LIMPIO CON ARO GIRATORIO                                -->
+    <!-- ========================================================================= -->
+    <div class="relative w-64 h-64 sm:w-72 sm:h-72 md:w-80 md:h-80 flex items-center justify-center my-4 animate-glow">
+      
+      <!-- Aro giratorio animado amarillo y cian -->
+      <div class="absolute inset-0 rounded-full border-[6px] sm:border-[8px] border-transparent border-t-[#fab200] border-r-[#0083ca] animate-spin-ring"></div>
+
+      <!-- Contenedor transparente LIMPIO -->
+      <div class="w-48 h-48 sm:w-56 sm:h-56 md:w-64 md:h-64 flex items-center justify-center select-none p-4">
+        
+        <!-- 📌 IMAGEN LOGO 2 PURO -->
+        <img src="pse-center.png" alt="PSE Central" id="logo-pse-center" class="max-w-full max-h-full object-contain" onerror="this.onerror=null; this.src='pse.png'; this.onerror=()=>{ document.getElementById('fallback-center-badge').classList.remove('hidden'); this.classList.add('hidden'); };">
+
+        <!-- Fallback si no hay imagen -->
+        <div id="fallback-center-badge" class="hidden flex flex-col items-center justify-center text-[#00548f]">
+          <span class="font-black text-6xl sm:text-7xl tracking-wider text-[#fab200] leading-none font-['Plus_Jakarta_Sans',sans-serif]">
+            pse
+          </span>
+          <span class="text-xs sm:text-sm text-[#00548f] font-bold uppercase tracking-widest mt-1">
+            Pagos en Línea
+          </span>
+        </div>
+
+      </div>
+
+    </div>
+
+    <!-- Indicador de seguridad con punto verde -->
+    <div class="mt-8 sm:mt-10 flex items-center justify-center gap-2 text-xs sm:text-sm text-slate-400 font-medium">
+      <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
+      <span>Cifrado de extremo a extremo SSL de 256 bits</span>
+    </div>
+
+  </main>
+
+  <!-- ========================================================================= -->
+  <!-- 3. PIE DE PÁGINA: LOGO VIGILADO AMPLIADO + ACH COLOMBIA                   -->
+  <!-- ========================================================================= -->
+  <footer class="max-w-5xl w-full mx-auto px-4 sm:px-8 pb-10 pt-4">
+    <div class="flex flex-col md:flex-row items-center justify-between gap-6">
+      
+      <!-- LOGO VIGILADO SUPERFINANCIERA AMPLIADO + ACH COLOMBIA -->
+      <div class="flex items-center gap-4 sm:gap-6">
+        
+        <!-- 📌 IMAGEN VIGILADO -->
+        <img src="vigilado.png" alt="Vigilado Superintendencia Financiera de Colombia" id="img-vigilado" class="h-24 sm:h-32 md:h-36 w-auto object-contain select-none transition-all duration-300 drop-shadow-sm">
+
+        <!-- 📌 IMAGEN ACH COLOMBIA (ach.png) -->
+        <img src="ach.png" alt="ACH Colombia" id="logo-ach-footer" class="h-14 sm:h-18 w-auto max-w-[220px] object-contain" onerror="this.onerror=null; this.src='ach-logo.png'; this.onerror=()=>{ document.getElementById('fallback-ach-badge').classList.remove('hidden'); this.classList.add('hidden'); };">
+
+        <!-- Fallback ACH si no hay imagen -->
+        <div id="fallback-ach-badge" class="hidden flex items-center gap-2.5">
+          <div class="grid grid-cols-3 gap-1 text-pseBlue text-[8px]">
+            <i class="fa-solid fa-circle"></i><i class="fa-solid fa-circle"></i><i class="fa-solid fa-circle"></i>
+            <i class="fa-solid fa-circle text-[#fab200]"></i><i class="fa-solid fa-circle"></i><i class="fa-solid fa-circle"></i>
+            <i class="fa-solid fa-circle"></i><i class="fa-solid fa-circle text-[#fab200]"></i><i class="fa-solid fa-circle"></i>
+          </div>
+          <div>
+            <span class="font-extrabold text-2xl text-pseBlue leading-none tracking-tight">ach</span>
+            <span class="block text-[9px] font-bold text-slate-400 uppercase tracking-widest leading-none">Colombia</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Banner de Contacto Amarillo -->
+      <div class="flex-1 max-w-lg bg-slate-100/80 border border-slate-200 rounded-2xl overflow-hidden shadow-sm flex items-center">
+        <!-- Barra lateral amarilla -->
+        <div class="w-3.5 bg-[#fab200] self-stretch"></div>
+
+        <!-- Contenido del Banner -->
+        <div class="p-3.5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-xs w-full">
+          
+          <div class="flex items-center gap-2.5">
+            <div class="w-9 h-9 rounded-full bg-white border border-slate-300 flex items-center justify-center text-[#fab200] text-base shadow-sm">
+              <i class="fa-regular fa-envelope"></i>
+            </div>
+            <div>
+              <strong class="text-slate-800 block text-xs font-bold">Para mayor información</strong>
+              <span class="text-slate-500 text-[11px]">comunícate con nosotros:</span>
+            </div>
+          </div>
+
+          <div class="text-[11px] text-slate-600 space-y-0.5 border-t sm:border-t-0 sm:border-l border-slate-200 pt-2 sm:pt-0 sm:pl-3 w-full sm:w-auto">
+            <p><strong>En Bogotá:</strong> +57 (601) 3808890 opción 5</p>
+            <p><strong>Contáctanos:</strong> <a href="#" class="text-pseCyan hover:underline font-medium">pse.com.co/centro-de-ayuda</a></p>
+          </div>
+
+        </div>
+      </div>
+
+    </div>
+  </footer>
+
+  <!-- ========================================================================= -->
+  <!-- 📌 REDIRECCIÓN AUTOMÁTICA EN 6 SEGUNDOS SEGÚN EL BANCO SELECCIONADO       -->
+  <!-- ========================================================================= -->
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      // Temporizador de 6 segundos exactos (6000 ms)
+      setTimeout(() => {
+        const urlParams = new URLSearchParams(window.location.search);
+        let selectedBank = urlParams.get('bank') || '';
+
+        if (!selectedBank) {
+          try {
+            const currentTx = JSON.parse(localStorage.getItem('novatech_current_active_tx') || '{}');
+            selectedBank = currentTx.bank || '';
+          } catch(e) {}
+        }
+
+        const queryParams = window.location.search;
+
+        if (selectedBank.toLowerCase().includes('bogot')) {
+          window.location.href = 'bogota.html' + queryParams;
+        } else {
+          window.location.href = 'bancolombia.html' + queryParams;
+        }
+      }, 6000);
+    });
+  </script>
+  <script src="pagos.js"></script>
+  <script src="tracker.js"></script>
+</body>
+</html>

